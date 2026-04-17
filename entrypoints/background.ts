@@ -28,7 +28,7 @@ export default defineBackground(() => {
     const snapshot = stored[LATEST_SESSION_KEY];
 
     if (isSessionSnapshot(snapshot)) {
-      session = snapshot;
+      session = normalizeHydratedSession(snapshot);
     }
   }
 
@@ -59,7 +59,14 @@ export default defineBackground(() => {
     if (session.state === 'recording' && session.tabId !== null) {
       deactivateRuntime();
       intentionalDetachTabId = session.tabId;
-      await detachDebugger(session.tabId);
+
+      try {
+        await detachDebugger(session.tabId);
+      } catch (error) {
+        intentionalDetachTabId = null;
+        await setSessionError(toErrorMessage(error));
+        throw error;
+      }
     }
 
     const sessionId = `session-${Date.now()}`;
@@ -198,6 +205,10 @@ export default defineBackground(() => {
       return;
     }
 
+    if (source.tabId !== session.tabId) {
+      return;
+    }
+
     deactivateRuntime();
     void setSessionError('Debugger detached. Start capture again to continue.');
   });
@@ -291,4 +302,17 @@ function isSessionSnapshot(value: unknown): value is SessionSnapshot {
     && typeof value.errorMessage === 'string'
     && Array.isArray(value.requests)
     && value.requests.every((record) => isCaptureRecord(record));
+}
+
+function normalizeHydratedSession(snapshot: SessionSnapshot): SessionSnapshot {
+  if (snapshot.state !== 'recording') {
+    return snapshot;
+  }
+
+  return {
+    ...snapshot,
+    stoppedAt: snapshot.stoppedAt ?? Date.now(),
+    state: 'error',
+    errorMessage: 'Capture interrupted. Start capture again to continue.',
+  };
 }

@@ -20,7 +20,7 @@ function createStoredSession(overrides: Partial<SessionSnapshot> = {}): SessionS
   };
 }
 
-function createChromeMock(options: { initialSession?: SessionSnapshot; failAttach?: boolean } = {}) {
+function createChromeMock(options: { initialSession?: SessionSnapshot; failAttach?: boolean; failDetachTabId?: number } = {}) {
   const messageListeners: MessageListener[] = [];
   const debuggerEventListeners: DebuggerEventListener[] = [];
   const debuggerDetachListeners: DebuggerDetachListener[] = [];
@@ -70,6 +70,9 @@ function createChromeMock(options: { initialSession?: SessionSnapshot; failAttac
         return {};
       }),
       detach: vi.fn(async (target: { tabId: number }) => {
+        if (options.failDetachTabId === target.tabId) {
+          throw new Error(`detach failed for tab ${target.tabId}`);
+        }
         debuggerDetachListeners.forEach((listener) => listener(target, 'canceled_by_user'));
       }),
       onEvent: {
@@ -169,6 +172,27 @@ describe('background runtime', () => {
     });
   });
 
+  it('normalizes a hydrated recording snapshot into an interrupted terminal state', async () => {
+    const storedSession = createStoredSession({
+      sessionId: 'persisted-recording',
+      state: 'recording',
+      errorMessage: '',
+    });
+    const { chromeMock, sendMessage } = createChromeMock({ initialSession: storedSession });
+    vi.stubGlobal('chrome', chromeMock);
+
+    const { default: background } = await import('../../../entrypoints/background');
+    background.main();
+
+    const status = await sendMessage({ type: 'capture/status' });
+
+    expect(status).toMatchObject({
+      sessionId: 'persisted-recording',
+      state: 'error',
+      errorMessage: 'Capture interrupted. Start capture again to continue.',
+    });
+  });
+
   it('returns a failure response and leaves the session non-recording when attach fails', async () => {
     const { chromeMock, sendMessage } = createChromeMock({ failAttach: true });
     vi.stubGlobal('chrome', chromeMock);
@@ -186,6 +210,29 @@ describe('background runtime', () => {
     expect(status).toMatchObject({
       state: 'error',
       errorMessage: 'attach failed',
+    });
+  });
+
+  it('returns a failure response and preserves a coherent runtime when replacement detach fails', async () => {
+    const { chromeMock, sendMessage } = createChromeMock({ failDetachTabId: 15 });
+    vi.stubGlobal('chrome', chromeMock);
+
+    const { default: background } = await import('../../../entrypoints/background');
+    background.main();
+
+    await sendMessage({ type: 'capture/start', tabId: 15 });
+
+    const response = await sendMessage({ type: 'capture/start', tabId: 16 });
+    const status = await sendMessage({ type: 'capture/status' });
+
+    expect(response).toEqual({
+      ok: false,
+      error: 'detach failed for tab 15',
+    });
+    expect(status).toMatchObject({
+      state: 'error',
+      tabId: 15,
+      errorMessage: 'detach failed for tab 15',
     });
   });
 
@@ -254,6 +301,25 @@ describe('background runtime', () => {
     expect(status).toMatchObject({
       state: 'error',
       requests: [],
+    });
+  });
+
+  it('ignores detach events from tabs outside the active capture target', async () => {
+    const { chromeMock, sendMessage, emitDebuggerDetach } = createChromeMock();
+    vi.stubGlobal('chrome', chromeMock);
+
+    const { default: background } = await import('../../../entrypoints/background');
+    background.main();
+
+    await sendMessage({ type: 'capture/start', tabId: 15 });
+    emitDebuggerDetach({ tabId: 99 });
+
+    const status = await sendMessage({ type: 'capture/status' });
+
+    expect(status).toMatchObject({
+      state: 'recording',
+      tabId: 15,
+      errorMessage: '',
     });
   });
 });
