@@ -3,7 +3,10 @@ export function decodeDebuggerBody(body: string, base64Encoded: boolean): string
     return body;
   }
 
-  return atob(body);
+  const binary = atob(body);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+
+  return new TextDecoder().decode(bytes);
 }
 
 export function truncateBody(text: string, limit: number) {
@@ -14,7 +17,7 @@ export function truncateBody(text: string, limit: number) {
 }
 
 export function formatResponseBody(text: string, contentType: string) {
-  const looksJson = contentType.includes('json');
+  const looksJson = contentType.toLowerCase().includes('json');
 
   if (!looksJson) {
     return { isJson: false, prettyText: text };

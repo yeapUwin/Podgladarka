@@ -38,10 +38,12 @@ describe('search helpers', () => {
   it('matches free-text search queries', () => {
     expect(matchesQuery(record, 'pending')).toBe(true);
     expect(matchesQuery(record, 'customer-404')).toBe(false);
+    expect(matchesQuery(record, '   ')).toBe(true);
   });
 
   it('marks JSON and errors as important', () => {
     expect(isImportantCall(record)).toBe(true);
     expect(isImportantCall({ ...record, isJson: false, hasError: true })).toBe(true);
+    expect(isImportantCall({ ...record, isJson: false, hasError: false })).toBe(false);
   });
 });
