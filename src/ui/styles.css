@@ -18,6 +18,21 @@ body {
   gap: 8px;
 }
 
+.popup-copy,
+.popup-note,
+.popup-status {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.popup-note {
+  color: #475569;
+}
+
+.popup-status {
+  font-weight: 700;
+}
+
 .viewer-toolbar input {
   width: 100%;
   min-height: 44px;
