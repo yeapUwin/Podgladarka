@@ -1,7 +1,7 @@
 import { usePopupController } from '../../src/popup/usePopupController';
 
 export function PopupApp() {
-  const { session, error, startCapture, stopCapture, openViewer } = usePopupController();
+  const { session, error, isPending, startCapture, stopCapture, openViewer } = usePopupController();
   const isRecording = session?.state === 'recording';
 
   return (
@@ -13,10 +13,10 @@ export function PopupApp() {
       <p className="popup-status">State: {session?.state ?? 'idle'}</p>
       {error ? <p className="popup-error">{error}</p> : null}
       <div className="popup-actions">
-        <button type="button" disabled={isRecording} onClick={() => void startCapture()}>
+        <button type="button" disabled={isRecording || isPending} onClick={() => void startCapture()}>
           Start capture
         </button>
-        <button type="button" disabled={!isRecording} onClick={() => void stopCapture()}>
+        <button type="button" disabled={!isRecording || isPending} onClick={() => void stopCapture()}>
           Stop capture
         </button>
         <button type="button" onClick={() => void openViewer()}>

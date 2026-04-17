@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SessionSnapshot } from '../shared/capture';
 
 type RuntimeFailureResponse = {
@@ -35,6 +35,8 @@ function isSessionSnapshot(value: unknown): value is SessionSnapshot {
 export function usePopupController() {
   const [session, setSession] = useState<SessionSnapshot | null>(null);
   const [error, setError] = useState('');
+  const [isPending, setIsPending] = useState(false);
+  const pendingActionRef = useRef(false);
 
   const loadSession = useCallback(async () => {
     if (typeof chrome === 'undefined') {
@@ -74,23 +76,41 @@ export function usePopupController() {
   }, []);
 
   const startCapture = useCallback(async () => {
-    if (typeof chrome === 'undefined') {
+    if (typeof chrome === 'undefined' || pendingActionRef.current) {
       return;
     }
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
 
-    const started = await sendAction({ type: 'capture/start', tabId: tab.id });
-    if (started) {
-      await loadSession();
+    pendingActionRef.current = true;
+    setIsPending(true);
+    try {
+      const started = await sendAction({ type: 'capture/start', tabId: tab.id });
+      if (started) {
+        await loadSession();
+      }
+    } finally {
+      pendingActionRef.current = false;
+      setIsPending(false);
     }
   }, [loadSession, sendAction]);
 
   const stopCapture = useCallback(async () => {
-    const stopped = await sendAction({ type: 'capture/stop' });
-    if (stopped) {
-      await loadSession();
+    if (pendingActionRef.current) {
+      return;
+    }
+
+    pendingActionRef.current = true;
+    setIsPending(true);
+    try {
+      const stopped = await sendAction({ type: 'capture/stop' });
+      if (stopped) {
+        await loadSession();
+      }
+    } finally {
+      pendingActionRef.current = false;
+      setIsPending(false);
     }
   }, [loadSession, sendAction]);
 
@@ -98,5 +118,5 @@ export function usePopupController() {
     await sendAction({ type: 'viewer/open' });
   }, [sendAction]);
 
-  return { session, error, startCapture, stopCapture, openViewer };
+  return { session, error, isPending, startCapture, stopCapture, openViewer };
 }

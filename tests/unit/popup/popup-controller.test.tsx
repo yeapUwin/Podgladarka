@@ -18,6 +18,15 @@ afterEach(() => {
   cleanup();
 });
 
+function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolver) => {
+    resolve = resolver;
+  });
+
+  return { promise, resolve };
+}
+
 describe('PopupApp', () => {
   it('loads status and refreshes after start', async () => {
     sendMessage.mockImplementation(async (message: { type: string }) => {
@@ -88,6 +97,132 @@ describe('PopupApp', () => {
     await waitFor(() => {
       expect(query).toHaveBeenCalled();
       expect(sendMessage).toHaveBeenCalledWith({ type: 'capture/start', tabId: 42 });
+    });
+  });
+
+  it('disables capture controls while start is in flight', async () => {
+    const idleSnapshot = {
+      sessionId: 'session-1',
+      tabId: null,
+      startedAt: null,
+      stoppedAt: null,
+      state: 'idle',
+      errorMessage: '',
+      requests: [],
+    } as const;
+    const recordingSnapshot = {
+      ...idleSnapshot,
+      sessionId: 'session-2',
+      tabId: 42,
+      startedAt: 100,
+      state: 'recording',
+    } as const;
+    const startRequest = createDeferred<{ ok: true }>();
+
+    sendMessage.mockImplementation(async (message: { type: string }) => {
+      if (message.type === 'capture/status') {
+        return idleSnapshot;
+      }
+
+      if (message.type === 'capture/start') {
+        return startRequest.promise;
+      }
+
+      return { ok: true };
+    });
+
+    render(<PopupApp />);
+
+    await waitFor(() => {
+      expect(screen.getByText('State: idle')).toBeInTheDocument();
+    });
+
+    const startButton = screen.getByRole('button', { name: /start capture/i });
+    const stopButton = screen.getByRole('button', { name: /stop capture/i });
+
+    fireEvent.click(startButton);
+
+    await waitFor(() => {
+      expect(startButton).toBeDisabled();
+      expect(stopButton).toBeDisabled();
+    });
+
+    fireEvent.click(startButton);
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+
+    sendMessage.mockImplementation(async (message: { type: string }) => {
+      if (message.type === 'capture/status') {
+        return recordingSnapshot;
+      }
+
+      return { ok: true };
+    });
+    startRequest.resolve({ ok: true });
+
+    await waitFor(() => {
+      expect(screen.getByText('State: recording')).toBeInTheDocument();
+    });
+  });
+
+  it('disables capture controls while stop is in flight', async () => {
+    const recordingSnapshot = {
+      sessionId: 'session-2',
+      tabId: 42,
+      startedAt: 100,
+      stoppedAt: null,
+      state: 'recording',
+      errorMessage: '',
+      requests: [],
+    } as const;
+    const stoppedSnapshot = {
+      ...recordingSnapshot,
+      stoppedAt: 200,
+      state: 'stopped',
+    } as const;
+    const stopRequest = createDeferred<{ ok: true }>();
+
+    sendMessage.mockImplementation(async (message: { type: string }) => {
+      if (message.type === 'capture/status') {
+        return recordingSnapshot;
+      }
+
+      if (message.type === 'capture/stop') {
+        return stopRequest.promise;
+      }
+
+      return { ok: true };
+    });
+
+    render(<PopupApp />);
+
+    await waitFor(() => {
+      expect(screen.getByText('State: recording')).toBeInTheDocument();
+    });
+
+    const startButton = screen.getByRole('button', { name: /start capture/i });
+    const stopButton = screen.getByRole('button', { name: /stop capture/i });
+
+    fireEvent.click(stopButton);
+
+    await waitFor(() => {
+      expect(startButton).toBeDisabled();
+      expect(stopButton).toBeDisabled();
+    });
+
+    fireEvent.click(stopButton);
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+
+    sendMessage.mockImplementation(async (message: { type: string }) => {
+      if (message.type === 'capture/status') {
+        return stoppedSnapshot;
+      }
+
+      return { ok: true };
+    });
+    stopRequest.resolve({ ok: true });
+
+    await waitFor(() => {
+      expect(screen.getByText('State: stopped')).toBeInTheDocument();
     });
   });
 });
