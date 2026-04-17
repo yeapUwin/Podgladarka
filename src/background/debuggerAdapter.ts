@@ -1,5 +1,14 @@
 import { decodeDebuggerBody } from '../shared/json';
 
+type RequestPostDataResult = {
+  postData?: string;
+};
+
+type ResponseBodyResult = {
+  body?: string;
+  base64Encoded?: boolean;
+};
+
 export async function attachDebugger(tabId: number) {
   await chrome.debugger.attach({ tabId }, '1.3');
   await chrome.debugger.sendCommand({ tabId }, 'Network.enable');
@@ -15,8 +24,8 @@ export async function getRequestPostData(tabId: number, requestId: string) {
       { tabId },
       'Network.getRequestPostData',
       { requestId },
-    );
-    return result.postData ?? '';
+    ) as RequestPostDataResult | undefined;
+    return typeof result?.postData === 'string' ? result.postData : '';
   } catch {
     return '';
   }
@@ -28,8 +37,11 @@ export async function getResponseBody(tabId: number, requestId: string) {
       { tabId },
       'Network.getResponseBody',
       { requestId },
+    ) as ResponseBodyResult | undefined;
+    return decodeDebuggerBody(
+      typeof result?.body === 'string' ? result.body : '',
+      Boolean(result?.base64Encoded),
     );
-    return decodeDebuggerBody(result.body ?? '', Boolean(result.base64Encoded));
   } catch {
     return '';
   }
