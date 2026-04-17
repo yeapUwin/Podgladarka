@@ -12,6 +12,7 @@ type ResponseReceivedEvent = Parameters<RequestAssembler['onResponseReceived']>[
 type LoadingFinishedEvent = Parameters<RequestAssembler['onLoadingFinished']>[0];
 type LoadingFailedEvent = Parameters<RequestAssembler['onLoadingFailed']>[0];
 type MessageResponse = SessionSnapshot | { ok: true } | { ok: false; error: string };
+const BODY_LIMIT = 50_000;
 
 export default defineBackground(() => {
   let session = createEmptySession();
@@ -76,7 +77,7 @@ export default defineBackground(() => {
       tabId,
       startedAt: Date.now(),
     });
-    const nextAssembler = createRequestAssembler({ sessionId, tabId, bodyLimit: 50_000 });
+    const nextAssembler = createRequestAssembler({ sessionId, tabId, bodyLimit: BODY_LIMIT });
 
     try {
       await attachDebugger(tabId);
@@ -107,6 +108,19 @@ export default defineBackground(() => {
     await persistSession();
   }
 
+  async function clearViewerSession() {
+    await ensureHydrated();
+    if (session.state === 'recording' && session.tabId !== null) {
+      assembler = createRequestAssembler({
+        sessionId: session.sessionId,
+        tabId: session.tabId,
+        bodyLimit: BODY_LIMIT,
+      });
+    }
+    session = sessionReducer(session, { type: 'session/cleared' });
+    await persistSession();
+  }
+
   chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendResponse) => {
     void (async () => {
       try {
@@ -119,6 +133,8 @@ export default defineBackground(() => {
           await startCapture(message.tabId);
         } else if (message.type === 'capture/stop') {
           await stopCapture();
+        } else if (message.type === 'viewer/clear') {
+          await clearViewerSession();
         } else if (message.type === 'viewer/open') {
           await chrome.tabs.create({ url: chrome.runtime.getURL('/viewer.html') });
         }

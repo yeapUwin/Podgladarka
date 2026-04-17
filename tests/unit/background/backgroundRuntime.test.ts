@@ -20,6 +20,35 @@ function createStoredSession(overrides: Partial<SessionSnapshot> = {}): SessionS
   };
 }
 
+function createRecordedRequest() {
+  return {
+    id: 'record-1',
+    sessionId: 'session-1',
+    tabId: 15,
+    requestId: 'r1',
+    url: 'https://example.test/api/orders/search',
+    method: 'GET',
+    statusCode: 200,
+    statusText: 'OK',
+    resourceType: 'XHR',
+    startedAt: 100,
+    endedAt: 200,
+    durationMs: 100,
+    requestHeaders: {},
+    requestBodyText: '',
+    requestBodyTruncated: false,
+    responseHeaders: {},
+    responseBodyText: '{}',
+    responseBodyTruncated: false,
+    contentType: 'application/json',
+    isJson: true,
+    isBinary: false,
+    hasError: false,
+    errorText: '',
+    summaryText: 'Returns orders',
+  };
+}
+
 function createChromeMock(options: { initialSession?: SessionSnapshot; failAttach?: boolean; failDetachTabId?: number } = {}) {
   const messageListeners: MessageListener[] = [];
   const debuggerEventListeners: DebuggerEventListener[] = [];
@@ -169,6 +198,74 @@ describe('background runtime', () => {
       sessionId: 'persisted-session',
       state: 'stopped',
       stoppedAt: 250,
+    });
+  });
+
+  it('clears recorded requests while preserving the rest of the session snapshot', async () => {
+    const storedSession = createStoredSession({
+      sessionId: 'persisted-session',
+      state: 'stopped',
+      stoppedAt: 250,
+      requests: [createRecordedRequest()],
+    });
+    const { chromeMock, sendMessage } = createChromeMock({ initialSession: storedSession });
+    vi.stubGlobal('chrome', chromeMock);
+
+    const { default: background } = await import('../../../entrypoints/background');
+    background.main();
+
+    await sendMessage({ type: 'viewer/clear' });
+    const status = await sendMessage({ type: 'capture/status' });
+
+    expect(status).toMatchObject({
+      sessionId: 'persisted-session',
+      state: 'stopped',
+      stoppedAt: 250,
+      requests: [],
+    });
+  });
+
+  it('drops in-flight requests that started before the viewer clear action', async () => {
+    const { chromeMock, sendMessage, emitDebuggerEvent } = createChromeMock();
+    vi.stubGlobal('chrome', chromeMock);
+
+    const { default: background } = await import('../../../entrypoints/background');
+    background.main();
+
+    await sendMessage({ type: 'capture/start', tabId: 15 });
+
+    emitDebuggerEvent(
+      { tabId: 15 },
+      'Network.requestWillBeSent',
+      {
+        requestId: 'r1',
+        request: {
+          url: 'https://example.test/api/orders/search',
+          method: 'GET',
+          headers: {},
+        },
+        timestamp: 1,
+        type: 'XHR',
+      },
+    );
+
+    await sendMessage({ type: 'viewer/clear' });
+
+    emitDebuggerEvent(
+      { tabId: 15 },
+      'Network.loadingFailed',
+      {
+        requestId: 'r1',
+        timestamp: 2,
+        errorText: 'net::ERR_ABORTED',
+      },
+    );
+
+    const status = await sendMessage({ type: 'capture/status' });
+
+    expect(status).toMatchObject({
+      state: 'recording',
+      requests: [],
     });
   });
 

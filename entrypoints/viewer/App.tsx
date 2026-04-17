@@ -9,6 +9,7 @@ export function ViewerApp() {
   const [query, setQuery] = useState('');
   const [importantOnly, setImportantOnly] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isClearing, setIsClearing] = useState(false);
 
   const visibleRequests = useMemo(() => {
     if (!session) {
@@ -39,6 +40,21 @@ export function ViewerApp() {
   const hasInterruptedSession = session?.state === 'error' && session.requests.length === 0;
   const hasSessionError = session?.state === 'error' && session.errorMessage;
 
+  async function clearView() {
+    if (typeof chrome === 'undefined' || !session?.requests.length || isClearing) {
+      return;
+    }
+
+    setIsClearing(true);
+    try {
+      await chrome.runtime.sendMessage({ type: 'viewer/clear' });
+      setSelectedId(null);
+      setQuery('');
+    } finally {
+      setIsClearing(false);
+    }
+  }
+
   return (
     <main className="viewer-shell">
       <header className="viewer-toolbar">
@@ -67,6 +83,14 @@ export function ViewerApp() {
             Important only
           </button>
         </div>
+        <button
+          type="button"
+          className="viewer-filter viewer-clear"
+          disabled={!session?.requests.length || isClearing}
+          onClick={() => void clearView()}
+        >
+          Clear view
+        </button>
       </header>
 
       {!session ? (

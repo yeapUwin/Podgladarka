@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ViewerApp } from '../../../entrypoints/viewer/App';
 import { LATEST_SESSION_KEY } from '../../../src/shared/storageKeys';
@@ -7,6 +7,7 @@ import type { CaptureRecord, SessionSnapshot } from '../../../src/shared/capture
 const get = vi.fn();
 const addListener = vi.fn();
 const removeListener = vi.fn();
+const sendMessage = vi.fn();
 
 function createRecord(overrides: Partial<CaptureRecord>): CaptureRecord {
   return {
@@ -54,7 +55,11 @@ beforeEach(() => {
   get.mockReset();
   addListener.mockReset();
   removeListener.mockReset();
+  sendMessage.mockReset().mockResolvedValue({ ok: true });
   vi.stubGlobal('chrome', {
+    runtime: {
+      sendMessage,
+    },
     storage: {
       local: {
         get,
@@ -128,5 +133,25 @@ describe('ViewerApp', () => {
     });
 
     expect(screen.getByText(/start a new capture from the popup/i)).toBeInTheDocument();
+  });
+
+  it('clears the visible session when the clear button is pressed', async () => {
+    get.mockResolvedValue({
+      [LATEST_SESSION_KEY]: createSessionSnapshot([
+        createRecord({ id: 'important', url: 'https://example.test/api/orders/search', isJson: true }),
+      ]),
+    });
+
+    render(<ViewerApp />);
+
+    await waitFor(() => {
+      expect(screen.getByText('/api/orders/search')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /clear view/i }));
+
+    await waitFor(() => {
+      expect(sendMessage).toHaveBeenCalledWith({ type: 'viewer/clear' });
+    });
   });
 });

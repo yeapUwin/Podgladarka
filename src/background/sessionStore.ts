@@ -4,6 +4,7 @@ type SessionAction =
   | { type: 'session/started'; sessionId: string; tabId: number; startedAt: number }
   | { type: 'session/request-recorded'; record: CaptureRecord }
   | { type: 'session/stopped'; stoppedAt: number }
+  | { type: 'session/cleared' }
   | { type: 'session/error'; message: string };
 
 export function createEmptySession(): SessionSnapshot {
@@ -40,6 +41,11 @@ export function sessionReducer(state: SessionSnapshot, action: SessionAction): S
         ...state,
         stoppedAt: action.stoppedAt,
         state: 'stopped',
+      };
+    case 'session/cleared':
+      return {
+        ...state,
+        requests: [],
       };
     case 'session/error':
       return {
