@@ -1,4 +1,5 @@
 import type { CaptureRecord } from '../../shared/capture';
+import { appCopy } from '../../shared/copy';
 import { isImportantCall, matchesQuery } from '../../shared/search';
 
 type RequestListProps = {
@@ -31,15 +32,15 @@ export function RequestList({
 
   if (!visibleRecords.length) {
     return (
-      <section className="request-list request-list-empty" aria-label="Captured requests">
-        <h2>No calls match this view</h2>
-        <p>Clear the search or switch to all calls to widen the list.</p>
+      <section className="request-list request-list-empty" aria-label={appCopy.requestList.label}>
+        <h2>{appCopy.requestList.emptyTitle}</h2>
+        <p>{appCopy.requestList.emptyBody}</p>
       </section>
     );
   }
 
   return (
-    <section className="request-list" aria-label="Captured requests">
+    <section className="request-list" aria-label={appCopy.requestList.label}>
       {visibleRecords.map((record) => {
         const selected = record.id === selectedId;
         const pathname = getPathname(record.url);
@@ -54,17 +55,17 @@ export function RequestList({
           >
             <div className="request-row-topline">
               <span className="request-method">{record.method}</span>
-              <span className="request-status">{record.statusCode || (record.hasError ? 'ERR' : '—')}</span>
+              <span className="request-status">{record.statusCode || (record.hasError ? appCopy.requestList.errorStatus : '—')}</span>
             </div>
             <div className="request-row-path">{pathname}</div>
             <div className="request-row-meta">
               <span>{record.durationMs} ms</span>
-              {isImportantCall(record) ? <span className="request-badge">Important</span> : null}
+              {isImportantCall(record) ? <span className="request-badge">{appCopy.requestList.importantBadge}</span> : null}
               {record.requestBodyTruncated || record.responseBodyTruncated ? (
-                <span className="request-badge request-badge-warning">Truncated</span>
+                <span className="request-badge request-badge-warning">{appCopy.requestList.truncatedBadge}</span>
               ) : null}
-              {record.isBinary ? <span className="request-badge request-badge-muted">Binary</span> : null}
-              {record.hasError ? <span className="request-badge request-badge-error">Error</span> : null}
+              {record.isBinary ? <span className="request-badge request-badge-muted">{appCopy.requestList.binaryBadge}</span> : null}
+              {record.hasError ? <span className="request-badge request-badge-error">{appCopy.requestList.errorBadge}</span> : null}
             </div>
           </button>
         );

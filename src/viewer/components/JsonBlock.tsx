@@ -1,3 +1,5 @@
+import { appCopy } from '../../shared/copy';
+
 type JsonBlockProps = {
   title?: string;
   value: unknown;
@@ -33,7 +35,7 @@ function formatValue(value: unknown) {
   return String(value);
 }
 
-export function JsonBlock({ title, value, emptyMessage = 'No data captured.' }: JsonBlockProps) {
+export function JsonBlock({ title, value, emptyMessage = appCopy.jsonBlock.empty }: JsonBlockProps) {
   const formatted = formatValue(value);
   const isEmpty = !formatted.trim();
 

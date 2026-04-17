@@ -34,7 +34,7 @@ function createRecord(overrides: Partial<CaptureRecord>): CaptureRecord {
     isBinary: false,
     hasError: false,
     errorText: '',
-    summaryText: 'Returns pending orders',
+    summaryText: 'Zwraca oczekujące wyniki',
     ...overrides,
   };
 }
@@ -100,7 +100,7 @@ describe('ViewerApp', () => {
     });
 
     expect(screen.queryByText('/api/ping')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /important only/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /tylko ważne/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('shows a dedicated empty state for sessions without captured requests', async () => {
@@ -111,10 +111,10 @@ describe('ViewerApp', () => {
     render(<ViewerApp />);
 
     await waitFor(() => {
-      expect(screen.getByText(/no api calls captured yet/i)).toBeInTheDocument();
+      expect(screen.getByText(/brak zarejestrowanych wywołań api/i)).toBeInTheDocument();
     });
 
-    expect(screen.queryByText(/no calls match this view/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/brak wyników dla tego widoku/i)).not.toBeInTheDocument();
   });
 
   it('shows a capture interrupted state for hydrated error sessions without requests', async () => {
@@ -122,17 +122,17 @@ describe('ViewerApp', () => {
       [LATEST_SESSION_KEY]: {
         ...createSessionSnapshot([]),
         state: 'error',
-        errorMessage: 'Capture interrupted. Start capture again to continue.',
+        errorMessage: 'Nasłuch został przerwany. Rozpocznij go ponownie, aby kontynuować.',
       },
     });
 
     render(<ViewerApp />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /capture interrupted/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /przechwytywanie przerwane/i })).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/start a new capture from the popup/i)).toBeInTheDocument();
+    expect(screen.getByText(/rozpocznij nowy nasłuch w oknie rozszerzenia/i)).toBeInTheDocument();
   });
 
   it('clears the visible session when the clear button is pressed', async () => {
@@ -148,7 +148,7 @@ describe('ViewerApp', () => {
       expect(screen.getByText('/api/orders/search')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /clear view/i }));
+    fireEvent.click(screen.getByRole('button', { name: /wyczyść widok/i }));
 
     await waitFor(() => {
       expect(sendMessage).toHaveBeenCalledWith({ type: 'viewer/clear' });

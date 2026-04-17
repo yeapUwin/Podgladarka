@@ -58,11 +58,11 @@ describe('PopupApp', () => {
     render(<PopupApp />);
 
     await waitFor(() => {
-      expect(screen.getByText('State: idle')).toBeInTheDocument();
+      expect(screen.getByText('Stan: gotowe')).toBeInTheDocument();
     });
 
-    const startButton = screen.getByRole('button', { name: /start capture/i });
-    const stopButton = screen.getByRole('button', { name: /stop capture/i });
+    const startButton = screen.getByRole('button', { name: /rozpocznij nasłuch/i });
+    const stopButton = screen.getByRole('button', { name: /zatrzymaj nasłuch/i });
 
     expect(startButton).not.toBeDisabled();
     expect(stopButton).toBeDisabled();
@@ -72,11 +72,11 @@ describe('PopupApp', () => {
     await waitFor(() => {
       expect(query).toHaveBeenCalled();
       expect(sendMessage).toHaveBeenCalledWith({ type: 'capture/start', tabId: 42 });
-      expect(screen.getByText('State: recording')).toBeInTheDocument();
+      expect(screen.getByText('Stan: nasłuchiwanie')).toBeInTheDocument();
     });
 
-    expect(screen.getByRole('button', { name: /start capture/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /stop capture/i })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /rozpocznij nasłuch/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /zatrzymaj nasłuch/i })).not.toBeDisabled();
   });
 
   it('shows an error when status load fails', async () => {
@@ -96,7 +96,7 @@ describe('PopupApp', () => {
       startedAt: 100,
       stoppedAt: 200,
       state: 'error',
-      errorMessage: 'Capture interrupted. Start capture again to continue.',
+      errorMessage: 'Nasłuch został przerwany. Rozpocznij go ponownie, aby kontynuować.',
       requests: [],
     });
 
@@ -104,7 +104,7 @@ describe('PopupApp', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/state: error - capture interrupted\. start capture again to continue\./i),
+        screen.getByText(/stan: błąd - nasłuch został przerwany\. rozpocznij go ponownie, aby kontynuować\./i),
       ).toBeInTheDocument();
     });
   });
@@ -112,7 +112,7 @@ describe('PopupApp', () => {
   it('starts capture on the active tab', async () => {
     render(<PopupApp />);
 
-    fireEvent.click(screen.getByRole('button', { name: /start capture/i }));
+    fireEvent.click(screen.getByRole('button', { name: /rozpocznij nasłuch/i }));
 
     await waitFor(() => {
       expect(query).toHaveBeenCalled();
@@ -154,11 +154,11 @@ describe('PopupApp', () => {
     render(<PopupApp />);
 
     await waitFor(() => {
-      expect(screen.getByText('State: idle')).toBeInTheDocument();
+      expect(screen.getByText('Stan: gotowe')).toBeInTheDocument();
     });
 
-    const startButton = screen.getByRole('button', { name: /start capture/i });
-    const stopButton = screen.getByRole('button', { name: /stop capture/i });
+    const startButton = screen.getByRole('button', { name: /rozpocznij nasłuch/i });
+    const stopButton = screen.getByRole('button', { name: /zatrzymaj nasłuch/i });
 
     fireEvent.click(startButton);
 
@@ -180,7 +180,7 @@ describe('PopupApp', () => {
     startRequest.resolve({ ok: true });
 
     await waitFor(() => {
-      expect(screen.getByText('State: recording')).toBeInTheDocument();
+      expect(screen.getByText('Stan: nasłuchiwanie')).toBeInTheDocument();
     });
   });
 
@@ -216,11 +216,11 @@ describe('PopupApp', () => {
     render(<PopupApp />);
 
     await waitFor(() => {
-      expect(screen.getByText('State: recording')).toBeInTheDocument();
+      expect(screen.getByText('Stan: nasłuchiwanie')).toBeInTheDocument();
     });
 
-    const startButton = screen.getByRole('button', { name: /start capture/i });
-    const stopButton = screen.getByRole('button', { name: /stop capture/i });
+    const startButton = screen.getByRole('button', { name: /rozpocznij nasłuch/i });
+    const stopButton = screen.getByRole('button', { name: /zatrzymaj nasłuch/i });
 
     fireEvent.click(stopButton);
 
@@ -242,7 +242,7 @@ describe('PopupApp', () => {
     stopRequest.resolve({ ok: true });
 
     await waitFor(() => {
-      expect(screen.getByText('State: stopped')).toBeInTheDocument();
+      expect(screen.getByText('Stan: zatrzymano')).toBeInTheDocument();
     });
   });
 });

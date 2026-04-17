@@ -7,14 +7,14 @@ describe('extension shells', () => {
   it('renders popup controls', () => {
     render(<PopupApp />);
 
-    expect(screen.getByRole('button', { name: /start capture/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /open viewer/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /rozpocznij nasłuch/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /otwórz podgląd/i })).toBeInTheDocument();
   });
 
   it('renders viewer search shell', () => {
     render(<ViewerApp />);
 
-    expect(screen.getByPlaceholderText(/search endpoint, json field, payload/i)).toBeInTheDocument();
-    expect(screen.getByText(/no captured session yet/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/szukaj endpointu, pola json, payloadu/i)).toBeInTheDocument();
+    expect(screen.getByText(/brak zapisanej sesji/i)).toBeInTheDocument();
   });
 });

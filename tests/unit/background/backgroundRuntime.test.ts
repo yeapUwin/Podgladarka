@@ -286,7 +286,7 @@ describe('background runtime', () => {
     expect(status).toMatchObject({
       sessionId: 'persisted-recording',
       state: 'error',
-      errorMessage: 'Capture interrupted. Start capture again to continue.',
+      errorMessage: 'Nasłuch został przerwany. Rozpocznij go ponownie, aby kontynuować.',
     });
   });
 

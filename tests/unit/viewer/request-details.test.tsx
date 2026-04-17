@@ -27,7 +27,7 @@ const record: CaptureRecord = {
   isBinary: false,
   hasError: false,
   errorText: '',
-  summaryText: 'Returns pending orders',
+  summaryText: 'Zwraca oczekujące wyniki',
 };
 
 afterEach(() => {
@@ -39,10 +39,10 @@ describe('RequestDetails', () => {
     render(<RequestDetails record={record} />);
 
     expect(screen.getByText('POST /api/orders/search')).toBeInTheDocument();
-    expect(screen.getByText(/returns pending orders/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /response/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /request payload/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /headers/i })).toBeInTheDocument();
+    expect(screen.getByText(/zwraca oczekujące wyniki/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /odpowiedź/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /payload żądania/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /nagłówki/i })).toBeInTheDocument();
   });
 
   it('shows readable empty states for missing headers', () => {
@@ -56,10 +56,10 @@ describe('RequestDetails', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /headers/i }));
+    fireEvent.click(screen.getByRole('button', { name: /nagłówki/i }));
 
-    expect(screen.getByText(/no request headers captured/i)).toBeInTheDocument();
-    expect(screen.getByText(/no response headers captured/i)).toBeInTheDocument();
+    expect(screen.getByText(/brak zapisanych nagłówków żądania/i)).toBeInTheDocument();
+    expect(screen.getByText(/brak zapisanych nagłówków odpowiedzi/i)).toBeInTheDocument();
   });
 
   it('shows request flags and error text when a request failed', () => {
@@ -76,9 +76,9 @@ describe('RequestDetails', () => {
       />,
     );
 
-    expect(screen.getByText(/truncated/i)).toBeInTheDocument();
-    expect(screen.getByText(/binary/i)).toBeInTheDocument();
-    expect(screen.getByText(/error/i)).toBeInTheDocument();
+    expect(screen.getByText(/obcięte/i)).toBeInTheDocument();
+    expect(screen.getByText(/binarne/i)).toBeInTheDocument();
+    expect(screen.getByText(/błąd/i)).toBeInTheDocument();
     expect(screen.getByText(/net::err_failed/i)).toBeInTheDocument();
   });
 });

@@ -37,7 +37,7 @@ describe('request assembler', () => {
     expect(record.statusCode).toBe(200);
     expect(record.isJson).toBe(true);
     expect(record.durationMs).toBe(1420);
-    expect(record.summaryText).toContain('pending');
+    expect(record.summaryText).toContain('oczekujące');
   });
 
   it('normalizes headers, preserves truncation flags, and prefers response content-type', () => {

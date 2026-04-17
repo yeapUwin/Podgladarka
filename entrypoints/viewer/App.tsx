@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RequestDetails } from '../../src/viewer/components/RequestDetails';
 import { RequestList } from '../../src/viewer/components/RequestList';
+import { appCopy } from '../../src/shared/copy';
 import { useSessionSnapshot } from '../../src/viewer/useSessionSnapshot';
 import { isImportantCall, matchesQuery } from '../../src/shared/search';
 
@@ -59,20 +60,20 @@ export function ViewerApp() {
     <main className="viewer-shell">
       <header className="viewer-toolbar">
         <input
-          aria-label="Search captured requests"
-          placeholder="Search endpoint, JSON field, payload..."
+          aria-label={appCopy.viewer.searchLabel}
+          placeholder={appCopy.viewer.searchPlaceholder}
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <div className="viewer-filters" role="group" aria-label="Request filters">
+        <div className="viewer-filters" role="group" aria-label={appCopy.viewer.filtersLabel}>
           <button
             type="button"
             className={importantOnly ? 'viewer-filter' : 'viewer-filter viewer-filter-active'}
             aria-pressed={!importantOnly}
             onClick={() => setImportantOnly(false)}
           >
-            All calls
+            {appCopy.viewer.allCalls}
           </button>
           <button
             type="button"
@@ -80,7 +81,7 @@ export function ViewerApp() {
             aria-pressed={importantOnly}
             onClick={() => setImportantOnly(true)}
           >
-            Important only
+            {appCopy.viewer.importantOnly}
           </button>
         </div>
         <button
@@ -89,28 +90,28 @@ export function ViewerApp() {
           disabled={!session?.requests.length || isClearing}
           onClick={() => void clearView()}
         >
-          Clear view
+          {appCopy.viewer.clearView}
         </button>
       </header>
 
       {!session ? (
         <section className="viewer-empty-state">
-          <h1>No captured session yet</h1>
-          <p>Start capture from the extension popup, then come back here.</p>
+          <h1>{appCopy.viewer.noSessionTitle}</h1>
+          <p>{appCopy.viewer.noSessionBody}</p>
         </section>
       ) : hasInterruptedSession ? (
         <section className="viewer-empty-state viewer-empty-state-error">
-          <h1>Capture interrupted</h1>
+          <h1>{appCopy.viewer.interruptedTitle}</h1>
           <p>{session.errorMessage}</p>
-          <p>Start a new capture from the popup to continue recording API traffic.</p>
+          <p>{appCopy.viewer.interruptedBody}</p>
         </section>
       ) : session.requests.length === 0 ? (
         <section className="viewer-empty-state">
-          <h1>No API calls captured yet</h1>
-          <p>Start capture and interact with the page to record requests in this session.</p>
+          <h1>{appCopy.viewer.noRequestsTitle}</h1>
+          <p>{appCopy.viewer.noRequestsBody}</p>
         </section>
       ) : (
-        <section className="viewer-workspace" aria-label="Captured requests workspace">
+        <section className="viewer-workspace" aria-label={appCopy.viewer.workspaceLabel}>
           {hasSessionError ? (
             <div className="viewer-session-banner" role="status" aria-live="polite">
               {session.errorMessage}
@@ -129,9 +130,9 @@ export function ViewerApp() {
             {visibleRequests.length ? (
               <RequestDetails record={selectedRecord} />
             ) : (
-              <section className="request-details request-details-empty" aria-label="Request details">
-                <h2>No calls match this view</h2>
-                <p>Clear the search or switch back to all calls.</p>
+              <section className="request-details request-details-empty" aria-label={appCopy.requestDetails.label}>
+                <h2>{appCopy.viewer.noMatchesTitle}</h2>
+                <p>{appCopy.viewer.noMatchesBody}</p>
               </section>
             )}
           </section>

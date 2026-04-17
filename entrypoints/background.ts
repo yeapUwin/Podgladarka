@@ -3,6 +3,7 @@ import { attachDebugger, detachDebugger, getRequestPostData, getResponseBody } f
 import { createRequestAssembler } from '../src/background/requestAssembler';
 import { createEmptySession, sessionReducer } from '../src/background/sessionStore';
 import type { SessionSnapshot } from '../src/shared/capture';
+import { appCopy, localizeRuntimeErrorMessage } from '../src/shared/copy';
 import type { ExtensionMessage } from '../src/shared/messages';
 import { LATEST_SESSION_KEY } from '../src/shared/storageKeys';
 
@@ -226,12 +227,16 @@ export default defineBackground(() => {
     }
 
     deactivateRuntime();
-    void setSessionError('Debugger detached. Start capture again to continue.');
+    void setSessionError(appCopy.runtime.debuggerDetached);
   });
 });
 
 function toErrorMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Unknown background runtime error.';
+  if (error instanceof Error) {
+    return localizeRuntimeErrorMessage(error.message);
+  }
+
+  return appCopy.runtime.unknownBackgroundError;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -329,6 +334,6 @@ function normalizeHydratedSession(snapshot: SessionSnapshot): SessionSnapshot {
     ...snapshot,
     stoppedAt: snapshot.stoppedAt ?? Date.now(),
     state: 'error',
-    errorMessage: 'Capture interrupted. Start capture again to continue.',
+    errorMessage: appCopy.runtime.captureInterrupted,
   };
 }

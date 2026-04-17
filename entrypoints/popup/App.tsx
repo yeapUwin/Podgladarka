@@ -1,36 +1,29 @@
 import { usePopupController } from '../../src/popup/usePopupController';
+import { appCopy, formatSessionStatus } from '../../src/shared/copy';
 
 export function PopupApp() {
   const { session, error, isPending, startCapture, stopCapture, openViewer } = usePopupController();
   const isRecording = session?.state === 'recording';
-  const statusText = session
-    ? session.state === 'error' && session.errorMessage
-      ? `State: ${session.state} - ${session.errorMessage}`
-      : `State: ${session.state}${session.errorMessage ? ` - ${session.errorMessage}` : ''}`
-    : 'State: idle';
+  const statusText = formatSessionStatus(session);
 
   return (
     <main className="popup-shell">
-      <h1>API Traffic Viewer</h1>
-      <p className="popup-copy">
-        Capture API calls from the active Chrome tab. Recording starts only after you click Start.
-      </p>
+      <h1>{appCopy.popup.title}</h1>
+      <p className="popup-copy">{appCopy.popup.intro}</p>
       <p className="popup-status">{statusText}</p>
       {error ? <p className="popup-error">{error}</p> : null}
       <div className="popup-actions">
         <button type="button" disabled={isRecording || isPending} onClick={() => void startCapture()}>
-          Start capture
+          {appCopy.popup.start}
         </button>
         <button type="button" disabled={!isRecording || isPending} onClick={() => void stopCapture()}>
-          Stop capture
+          {appCopy.popup.stop}
         </button>
         <button type="button" onClick={() => void openViewer()}>
-          Open viewer
+          {appCopy.popup.openViewer}
         </button>
       </div>
-      <p className="popup-note">
-        Chrome will show a debugger permission warning because the extension reads request and response data only for the tab you choose.
-      </p>
+      <p className="popup-note">{appCopy.popup.debuggerNote}</p>
     </main>
   );
 }

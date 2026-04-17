@@ -28,7 +28,7 @@ const records: CaptureRecord[] = [
     isBinary: false,
     hasError: false,
     errorText: '',
-    summaryText: 'Returns pending orders',
+    summaryText: 'Zwraca oczekujące wyniki',
   },
 ];
 
@@ -57,8 +57,8 @@ describe('RequestList', () => {
       />,
     );
 
-    expect(screen.getAllByText(/truncated/i)).not.toHaveLength(0);
-    expect(screen.getByText(/binary/i)).toBeInTheDocument();
-    expect(screen.getByText(/error/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/obcięte/i)).not.toHaveLength(0);
+    expect(screen.getByText(/binarne/i)).toBeInTheDocument();
+    expect(screen.getByText(/błąd/i)).toBeInTheDocument();
   });
 });

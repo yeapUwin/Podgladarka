@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CaptureRecord } from '../../shared/capture';
+import { appCopy } from '../../shared/copy';
 import { JsonBlock } from './JsonBlock';
 
 type RequestDetailsProps = {
@@ -21,9 +22,9 @@ export function RequestDetails({ record }: RequestDetailsProps) {
 
   if (!record) {
     return (
-      <section className="request-details request-details-empty" aria-label="Request details">
-        <h2>Select a request</h2>
-        <p>Choose a call from the list to inspect the payload, response, and headers.</p>
+      <section className="request-details request-details-empty" aria-label={appCopy.requestDetails.label}>
+        <h2>{appCopy.requestDetails.emptyTitle}</h2>
+        <p>{appCopy.requestDetails.emptyBody}</p>
       </section>
     );
   }
@@ -31,44 +32,44 @@ export function RequestDetails({ record }: RequestDetailsProps) {
   const pathname = getPathname(record.url);
 
   return (
-    <section className="request-details" aria-label="Request details">
+    <section className="request-details" aria-label={appCopy.requestDetails.label}>
       <header className="request-details-header">
         <div>
           <p className="request-details-method">{record.method}</p>
           <h2>{`${record.method} ${pathname}`}</h2>
           <p className="request-details-summary">{record.summaryText}</p>
-          <div className="request-details-badges" aria-label="Request flags">
+          <div className="request-details-badges" aria-label={appCopy.requestDetails.flagsLabel}>
             {record.requestBodyTruncated || record.responseBodyTruncated ? (
-              <span className="request-badge request-badge-warning">Truncated</span>
+              <span className="request-badge request-badge-warning">{appCopy.requestList.truncatedBadge}</span>
             ) : null}
-            {record.isBinary ? <span className="request-badge request-badge-muted">Binary</span> : null}
-            {record.hasError ? <span className="request-badge request-badge-error">Error</span> : null}
+            {record.isBinary ? <span className="request-badge request-badge-muted">{appCopy.requestList.binaryBadge}</span> : null}
+            {record.hasError ? <span className="request-badge request-badge-error">{appCopy.requestList.errorBadge}</span> : null}
           </div>
         </div>
         <dl className="request-details-stats">
           <div>
-            <dt>Status</dt>
-            <dd>{record.hasError ? record.errorText || 'Error' : `${record.statusCode} ${record.statusText}`}</dd>
+            <dt>{appCopy.requestDetails.status}</dt>
+            <dd>{record.hasError ? record.errorText || appCopy.requestDetails.unknownError : `${record.statusCode} ${record.statusText}`}</dd>
           </div>
           <div>
-            <dt>Duration</dt>
+            <dt>{appCopy.requestDetails.duration}</dt>
             <dd>{record.durationMs} ms</dd>
           </div>
           <div>
-            <dt>Type</dt>
+            <dt>{appCopy.requestDetails.type}</dt>
             <dd>{record.resourceType}</dd>
           </div>
         </dl>
       </header>
 
-      <div className="request-details-tabs" aria-label="Request detail sections">
+      <div className="request-details-tabs" aria-label={appCopy.requestDetails.tabsLabel}>
         <button
           type="button"
           aria-selected={tab === 'response'}
           className={tab === 'response' ? 'tab tab-active' : 'tab'}
           onClick={() => setTab('response')}
         >
-          Response
+          {appCopy.requestDetails.responseTab}
         </button>
         <button
           type="button"
@@ -76,7 +77,7 @@ export function RequestDetails({ record }: RequestDetailsProps) {
           className={tab === 'request' ? 'tab tab-active' : 'tab'}
           onClick={() => setTab('request')}
         >
-          Request payload
+          {appCopy.requestDetails.requestTab}
         </button>
         <button
           type="button"
@@ -84,34 +85,38 @@ export function RequestDetails({ record }: RequestDetailsProps) {
           className={tab === 'headers' ? 'tab tab-active' : 'tab'}
           onClick={() => setTab('headers')}
         >
-          Headers
+          {appCopy.requestDetails.headersTab}
         </button>
       </div>
 
       <div className="request-details-panel">
         {tab === 'response' ? (
           <JsonBlock
-            title="Response body"
+            title={appCopy.requestDetails.responseBodyTitle}
             value={record.responseBodyText}
-            emptyMessage="No response body captured."
+            emptyMessage={appCopy.requestDetails.responseBodyEmpty}
           />
         ) : null}
 
         {tab === 'request' ? (
           <JsonBlock
-            title="Request payload"
+            title={appCopy.requestDetails.requestPayloadTitle}
             value={record.requestBodyText}
-            emptyMessage="No request body captured."
+            emptyMessage={appCopy.requestDetails.requestPayloadEmpty}
           />
         ) : null}
 
         {tab === 'headers' ? (
           <div className="request-headers-grid">
-            <JsonBlock title="Request headers" value={record.requestHeaders} emptyMessage="No request headers captured." />
             <JsonBlock
-              title="Response headers"
+              title={appCopy.requestDetails.requestHeadersTitle}
+              value={record.requestHeaders}
+              emptyMessage={appCopy.requestDetails.requestHeadersEmpty}
+            />
+            <JsonBlock
+              title={appCopy.requestDetails.responseHeadersTitle}
               value={record.responseHeaders}
-              emptyMessage="No response headers captured."
+              emptyMessage={appCopy.requestDetails.responseHeadersEmpty}
             />
           </div>
         ) : null}

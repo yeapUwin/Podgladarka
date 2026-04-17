@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SessionSnapshot } from '../shared/capture';
+import { appCopy, localizeRuntimeErrorMessage } from '../shared/copy';
 
 type RuntimeFailureResponse = {
   ok: false;
@@ -45,7 +46,7 @@ export function usePopupController() {
 
     const response: unknown = await chrome.runtime.sendMessage({ type: 'capture/status' });
     if (isRuntimeFailureResponse(response)) {
-      setError(response.error);
+      setError(localizeRuntimeErrorMessage(response.error));
       return;
     }
 
@@ -55,7 +56,7 @@ export function usePopupController() {
       return;
     }
 
-    setError('Unexpected status response');
+    setError(appCopy.popup.unexpectedStatus);
   }, []);
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export function usePopupController() {
 
     const response: unknown = await chrome.runtime.sendMessage(message);
     if (isRuntimeFailureResponse(response)) {
-      setError(response.error);
+      setError(localizeRuntimeErrorMessage(response.error));
       return false;
     }
     return true;
