@@ -2,7 +2,7 @@
 
 Chrome MV3 extension for capturing API traffic from the active tab and reviewing it in a dedicated viewer.
 
-## Install
+## Local Development
 
 1. Install Node.js 20 or newer.
 2. Install dependencies:
@@ -11,13 +11,23 @@ Chrome MV3 extension for capturing API traffic from the active tab and reviewing
 npm install
 ```
 
-3. Build the extension:
+3. Start WXT development mode:
+
+```bash
+npm run dev
+```
+
+4. Load the unpacked extension from `.output/chrome-mv3` in Chrome.
+
+## Production Build
+
+Build the extension:
 
 ```bash
 npm run build
 ```
 
-4. Load the generated unpacked extension from the WXT output directory in Chrome.
+Load the generated unpacked extension from `.output/chrome-mv3` in Chrome.
 
 ## Chrome Debugger Permission
 
