@@ -8,6 +8,7 @@ import { LATEST_SESSION_KEY } from '../src/shared/storageKeys';
 export default defineBackground(() => {
   let session = createEmptySession();
   let assembler: ReturnType<typeof createRequestAssembler> | null = null;
+  let intentionalDetachTabId: number | null = null;
 
   async function persistSession() {
     await chrome.storage.local.set({ [LATEST_SESSION_KEY]: session });
@@ -15,6 +16,7 @@ export default defineBackground(() => {
 
   async function startCapture(tabId: number) {
     if (session.state === 'recording' && session.tabId !== null) {
+      intentionalDetachTabId = session.tabId;
       await detachDebugger(session.tabId);
     }
 
@@ -32,6 +34,7 @@ export default defineBackground(() => {
 
   async function stopCapture() {
     if (session.tabId !== null) {
+      intentionalDetachTabId = session.tabId;
       await detachDebugger(session.tabId);
     }
     session = sessionReducer(session, { type: 'session/stopped', stoppedAt: Date.now() });
@@ -93,7 +96,12 @@ export default defineBackground(() => {
     })();
   });
 
-  chrome.debugger.onDetach.addListener(() => {
+  chrome.debugger.onDetach.addListener((source) => {
+    if (source.tabId === intentionalDetachTabId) {
+      intentionalDetachTabId = null;
+      return;
+    }
+
     session = sessionReducer(session, {
       type: 'session/error',
       message: 'Debugger detached. Start capture again to continue.',
