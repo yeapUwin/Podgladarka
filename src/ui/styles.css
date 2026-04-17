@@ -1,0 +1,25 @@
+:root {
+  font-family: "SF Pro Text", "Segoe UI", sans-serif;
+  color: #0f172a;
+  background: #f3f6fb;
+}
+
+body {
+  margin: 0;
+}
+
+.popup-shell,
+.viewer-shell {
+  padding: 16px;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.viewer-toolbar input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+}
