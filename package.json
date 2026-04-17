@@ -7,6 +7,7 @@
     "dev": "wxt",
     "build": "wxt build",
     "zip": "wxt zip",
+    "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
     "test:watch": "vitest",
     "postinstall": "wxt prepare"
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19.2.3",
     "@wxt-dev/module-react": "^1.2.2",
     "jsdom": "^29.0.2",
+    "rollup": "^4.60.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.4",
     "wxt": "^0.20.23"

@@ -6,8 +6,7 @@
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
-    "types": ["chrome", "vitest/globals"],
-    "baseUrl": "."
+    "types": ["vite/client", "vitest/globals"]
   },
   "include": ["entrypoints", "src", "tests", "wxt.config.ts", "vitest.config.ts"]
 }
