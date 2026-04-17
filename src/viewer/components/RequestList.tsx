@@ -1,6 +1,11 @@
 import type { CaptureRecord } from '../../shared/capture';
 import { appCopy } from '../../shared/copy';
-import { isImportantCall, matchesQuery } from '../../shared/search';
+import {
+  DEFAULT_IMPORTANT_FILTER_SETTINGS,
+  isImportantCall,
+  matchesQuery,
+  type ImportantFilterSettings,
+} from '../../shared/search';
 
 type RequestListProps = {
   records: CaptureRecord[];
@@ -8,6 +13,7 @@ type RequestListProps = {
   onSelect: (id: string) => void;
   query?: string;
   importantOnly?: boolean;
+  importantFilterSettings?: ImportantFilterSettings;
 };
 
 function getPathname(url: string) {
@@ -24,10 +30,11 @@ export function RequestList({
   onSelect,
   query = '',
   importantOnly = false,
+  importantFilterSettings = DEFAULT_IMPORTANT_FILTER_SETTINGS,
 }: RequestListProps) {
   const visibleRecords = records.filter(
     (record) =>
-      matchesQuery(record, query) && (!importantOnly || isImportantCall(record)),
+      matchesQuery(record, query) && (!importantOnly || isImportantCall(record, importantFilterSettings)),
   );
 
   if (!visibleRecords.length) {
@@ -51,6 +58,7 @@ export function RequestList({
             type="button"
             className={`request-row${selected ? ' request-row-selected' : ''}`}
             aria-pressed={selected}
+            title={record.url}
             onClick={() => onSelect(record.id)}
           >
             <div className="request-row-topline">
@@ -58,9 +66,12 @@ export function RequestList({
               <span className="request-status">{record.statusCode || (record.hasError ? appCopy.requestList.errorStatus : '—')}</span>
             </div>
             <div className="request-row-path">{pathname}</div>
+            <p className="request-row-summary">{record.summaryText}</p>
             <div className="request-row-meta">
               <span>{record.durationMs} ms</span>
-              {isImportantCall(record) ? <span className="request-badge">{appCopy.requestList.importantBadge}</span> : null}
+              {isImportantCall(record, importantFilterSettings) ? (
+                <span className="request-badge">{appCopy.requestList.importantBadge}</span>
+              ) : null}
               {record.requestBodyTruncated || record.responseBodyTruncated ? (
                 <span className="request-badge request-badge-warning">{appCopy.requestList.truncatedBadge}</span>
               ) : null}

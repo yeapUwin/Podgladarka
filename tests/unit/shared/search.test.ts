@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { CaptureRecord } from '../../../src/shared/capture';
-import { buildSearchText, isImportantCall, matchesQuery } from '../../../src/shared/search';
+import {
+  DEFAULT_IMPORTANT_FILTER_SETTINGS,
+  buildSearchText,
+  isImportantCall,
+  matchesQuery,
+} from '../../../src/shared/search';
 
 const record: CaptureRecord = {
   id: '1',
@@ -41,9 +46,32 @@ describe('search helpers', () => {
     expect(matchesQuery(record, '   ')).toBe(true);
   });
 
-  it('marks JSON and errors as important', () => {
+  it('marks JSON, errors, and mutating methods as important by default', () => {
     expect(isImportantCall(record)).toBe(true);
     expect(isImportantCall({ ...record, isJson: false, hasError: true })).toBe(true);
-    expect(isImportantCall({ ...record, isJson: false, hasError: false })).toBe(false);
+    expect(isImportantCall({ ...record, isJson: false, method: 'PATCH', hasError: false })).toBe(true);
+    expect(isImportantCall({ ...record, isJson: false, method: 'DELETE', hasError: false })).toBe(true);
+    expect(isImportantCall({ ...record, isJson: false, method: 'GET', hasError: false })).toBe(false);
+  });
+
+  it('respects custom important filter settings', () => {
+    const patchRecord = { ...record, isJson: false, method: 'PATCH', hasError: false };
+
+    expect(
+      isImportantCall(patchRecord, {
+        ...DEFAULT_IMPORTANT_FILTER_SETTINGS,
+        patch: false,
+      }),
+    ).toBe(false);
+
+    expect(
+      isImportantCall(
+        { ...record, isJson: false, method: 'GET', hasError: true },
+        {
+          ...DEFAULT_IMPORTANT_FILTER_SETTINGS,
+          errors: false,
+        },
+      ),
+    ).toBe(false);
   });
 });

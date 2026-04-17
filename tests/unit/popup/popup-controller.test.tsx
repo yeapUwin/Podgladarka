@@ -1,21 +1,36 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PopupApp } from '../../../entrypoints/popup/App';
+import { THEME_PREFERENCE_KEY } from '../../../src/shared/storageKeys';
 
 const sendMessage = vi.fn();
 const query = vi.fn();
+const get = vi.fn();
+const addListener = vi.fn();
+const removeListener = vi.fn();
 
 beforeEach(() => {
   sendMessage.mockReset().mockResolvedValue({ ok: true });
   query.mockReset().mockResolvedValue([{ id: 42 }]);
+  get.mockReset().mockResolvedValue({});
+  addListener.mockReset();
+  removeListener.mockReset();
   vi.stubGlobal('chrome', {
     runtime: { sendMessage },
     tabs: { query },
+    storage: {
+      local: { get },
+      onChanged: {
+        addListener,
+        removeListener,
+      },
+    },
   });
 });
 
 afterEach(() => {
   cleanup();
+  delete document.documentElement.dataset.theme;
 });
 
 function createDeferred<T>() {
@@ -28,6 +43,18 @@ function createDeferred<T>() {
 }
 
 describe('PopupApp', () => {
+  it('hydrates the saved dark theme preference', async () => {
+    get.mockResolvedValue({
+      [THEME_PREFERENCE_KEY]: 'dark',
+    });
+
+    render(<PopupApp />);
+
+    await waitFor(() => {
+      expect(document.documentElement.dataset.theme).toBe('dark');
+    });
+  });
+
   it('loads status and refreshes after start', async () => {
     sendMessage.mockImplementation(async (message: { type: string }) => {
       if (message.type === 'capture/status') {

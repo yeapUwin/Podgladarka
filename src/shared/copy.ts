@@ -9,8 +9,10 @@ export const appCopy = {
   },
   popup: {
     title: 'Podglądarka API',
+    eyebrow: 'Aktywna karta Chrome',
     intro:
       'Przechwytuj wywołania API z aktywnej karty Chrome. Nasłuch zaczyna się dopiero po kliknięciu „Rozpocznij nasłuch”.',
+    panelTitle: 'Sterowanie sesją',
     statusPrefix: 'Stan:',
     start: 'Rozpocznij nasłuch',
     stop: 'Zatrzymaj nasłuch',
@@ -20,12 +22,38 @@ export const appCopy = {
     unexpectedStatus: 'Nie udało się odczytać stanu rozszerzenia.',
   },
   viewer: {
+    eyebrow: 'Konsola analityczna',
+    title: 'Ruch API',
     searchLabel: 'Szukaj przechwyconych wywołań',
     searchPlaceholder: 'Szukaj endpointu, pola JSON, payloadu...',
     filtersLabel: 'Filtry wywołań',
     allCalls: 'Wszystkie',
     importantOnly: 'Tylko ważne',
+    settingsButton: 'Ustawienia widoku',
+    importantSettingsShort: 'Ustawienia',
+    settingsTitle: 'Ustawienia widoku',
+    settingsBody: 'Dopasuj filtr ważnych wywołań i motyw interfejsu.',
+    importantSettingsTitle: 'Filtr Ważne',
+    importantSettingsBody: 'Wybierz, które wywołania mają trafiać do szybkiego widoku.',
+    importantSettingJson: 'JSON',
+    importantSettingErrors: 'Błędy',
+    importantSettingPost: 'POST',
+    importantSettingPut: 'PUT',
+    importantSettingPatch: 'PATCH',
+    importantSettingDelete: 'DELETE',
+    themeTitle: 'Motyw',
+    themeBody: 'Ustaw wygląd aplikacji dla tej przeglądarki.',
+    themeLight: 'Jasny',
+    themeDark: 'Ciemny',
+    themeSystem: 'System',
+    importantSettingsLoadingTitle: 'Ładowanie filtra Ważne',
+    importantSettingsLoadingBody: 'Przygotowuję zapisane ustawienia, żeby pokazać poprawny widok wywołań.',
     clearView: 'Wyczyść widok',
+    clearViewHint: 'Czyści aktualną listę bez zatrzymywania nasłuchu.',
+    sessionReady: 'Uruchom nasłuch, aby zobaczyć nową sesję.',
+    sessionCountZero: 'Brak zarejestrowanych wywołań w tej sesji.',
+    sessionCountSingle: '1 wywołanie w tej sesji',
+    sessionCountMany: 'wywołań w tej sesji',
     noSessionTitle: 'Brak zapisanej sesji',
     noSessionBody: 'Uruchom nasłuch w oknie rozszerzenia i wróć tutaj.',
     interruptedTitle: 'Przechwytywanie przerwane',
@@ -137,4 +165,20 @@ export function localizeRuntimeErrorMessage(message: string) {
   }
 
   return normalized;
+}
+
+export function formatSessionSummary(requestCount: number | null) {
+  if (requestCount === null) {
+    return appCopy.viewer.sessionReady;
+  }
+
+  if (requestCount === 0) {
+    return appCopy.viewer.sessionCountZero;
+  }
+
+  if (requestCount === 1) {
+    return appCopy.viewer.sessionCountSingle;
+  }
+
+  return `${requestCount} ${appCopy.viewer.sessionCountMany}`;
 }

@@ -37,6 +37,7 @@ export function RequestDetails({ record }: RequestDetailsProps) {
         <div>
           <p className="request-details-method">{record.method}</p>
           <h2>{`${record.method} ${pathname}`}</h2>
+          <p className="request-details-url">{record.url}</p>
           <p className="request-details-summary">{record.summaryText}</p>
           <div className="request-details-badges" aria-label={appCopy.requestDetails.flagsLabel}>
             {record.requestBodyTruncated || record.responseBodyTruncated ? (
