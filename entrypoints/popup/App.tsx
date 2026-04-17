@@ -1,7 +1,8 @@
 import { usePopupController } from '../../src/popup/usePopupController';
 
 export function PopupApp() {
-  const { session, startCapture, stopCapture, openViewer } = usePopupController();
+  const { session, error, startCapture, stopCapture, openViewer } = usePopupController();
+  const isRecording = session?.state === 'recording';
 
   return (
     <main className="popup-shell">
@@ -10,11 +11,12 @@ export function PopupApp() {
         Capture API calls from the active Chrome tab. Recording starts only after you click Start.
       </p>
       <p className="popup-status">State: {session?.state ?? 'idle'}</p>
+      {error ? <p className="popup-error">{error}</p> : null}
       <div className="popup-actions">
-        <button type="button" onClick={() => void startCapture()}>
+        <button type="button" disabled={isRecording} onClick={() => void startCapture()}>
           Start capture
         </button>
-        <button type="button" onClick={() => void stopCapture()}>
+        <button type="button" disabled={!isRecording} onClick={() => void stopCapture()}>
           Stop capture
         </button>
         <button type="button" onClick={() => void openViewer()}>

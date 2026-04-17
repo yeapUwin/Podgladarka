@@ -33,6 +33,12 @@ body {
   font-weight: 700;
 }
 
+.popup-error {
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .viewer-toolbar input {
   width: 100%;
   min-height: 44px;
