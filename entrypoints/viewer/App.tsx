@@ -1,4 +1,42 @@
+import { useEffect, useMemo, useState } from 'react';
+import { RequestDetails } from '../../src/viewer/components/RequestDetails';
+import { RequestList } from '../../src/viewer/components/RequestList';
+import { useSessionSnapshot } from '../../src/viewer/useSessionSnapshot';
+import { isImportantCall, matchesQuery } from '../../src/shared/search';
+
 export function ViewerApp() {
+  const session = useSessionSnapshot();
+  const [query, setQuery] = useState('');
+  const [importantOnly, setImportantOnly] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const visibleRequests = useMemo(() => {
+    if (!session) {
+      return [];
+    }
+
+    return session.requests.filter(
+      (record) => matchesQuery(record, query) && (!importantOnly || isImportantCall(record)),
+    );
+  }, [importantOnly, query, session]);
+
+  useEffect(() => {
+    if (!session) {
+      setSelectedId(null);
+      return;
+    }
+
+    setSelectedId((current) => {
+      if (current && visibleRequests.some((record) => record.id === current)) {
+        return current;
+      }
+
+      return visibleRequests[0]?.id ?? null;
+    });
+  }, [session, visibleRequests]);
+
+  const selectedRecord = visibleRequests.find((record) => record.id === selectedId) ?? null;
+
   return (
     <main className="viewer-shell">
       <header className="viewer-toolbar">
@@ -6,12 +44,57 @@ export function ViewerApp() {
           aria-label="Search captured requests"
           placeholder="Search endpoint, JSON field, payload..."
           type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
         />
+        <div className="viewer-filters" role="group" aria-label="Request filters">
+          <button
+            type="button"
+            className={importantOnly ? 'viewer-filter' : 'viewer-filter viewer-filter-active'}
+            aria-pressed={!importantOnly}
+            onClick={() => setImportantOnly(false)}
+          >
+            All calls
+          </button>
+          <button
+            type="button"
+            className={importantOnly ? 'viewer-filter viewer-filter-active' : 'viewer-filter'}
+            aria-pressed={importantOnly}
+            onClick={() => setImportantOnly(true)}
+          >
+            Important only
+          </button>
+        </div>
       </header>
-      <section className="viewer-empty-state">
-        <h1>No captured session yet</h1>
-        <p>Start capture from the extension popup, then come back here.</p>
-      </section>
+
+      {!session ? (
+        <section className="viewer-empty-state">
+          <h1>No captured session yet</h1>
+          <p>Start capture from the extension popup, then come back here.</p>
+        </section>
+      ) : (
+        <section className="viewer-workspace" aria-label="Captured requests workspace">
+          <aside className="viewer-list-pane">
+            <RequestList
+              records={session.requests}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              query={query}
+              importantOnly={importantOnly}
+            />
+          </aside>
+          <section className="viewer-details-pane">
+            {visibleRequests.length ? (
+              <RequestDetails record={selectedRecord} />
+            ) : (
+              <section className="request-details request-details-empty" aria-label="Request details">
+                <h2>No calls match this view</h2>
+                <p>Clear the search or switch back to all calls.</p>
+              </section>
+            )}
+          </section>
+        </section>
+      )}
     </main>
   );
 }
