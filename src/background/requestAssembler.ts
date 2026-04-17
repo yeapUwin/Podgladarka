@@ -74,6 +74,7 @@ export function createRequestAssembler({ sessionId, tabId, bodyLimit }: RequestA
       throw new Error(`Unknown requestId: ${requestId}`);
     }
 
+    const startedAt = toMilliseconds(request.startedAt);
     const endedAt = toMilliseconds(endTimestamp);
     const output: CaptureRecord = {
       id: `${sessionId}:${tabId}:${requestId}`,
@@ -85,9 +86,9 @@ export function createRequestAssembler({ sessionId, tabId, bodyLimit }: RequestA
       statusCode: request.statusCode,
       statusText: request.statusText,
       resourceType: request.resourceType,
-      startedAt: request.startedAt,
+      startedAt,
       endedAt,
-      durationMs: endedAt - request.startedAt,
+      durationMs: Math.round((endTimestamp - request.startedAt) * 1000),
       requestHeaders: request.requestHeaders,
       requestBodyText: request.requestBodyText,
       requestBodyTruncated: request.requestBodyTruncated,
@@ -111,7 +112,7 @@ export function createRequestAssembler({ sessionId, tabId, bodyLimit }: RequestA
     onRequestWillBeSent(event: RequestWillBeSentEvent) {
       pending.set(event.requestId, {
         requestId: event.requestId,
-        startedAt: toMilliseconds(event.timestamp),
+        startedAt: event.timestamp,
         method: event.request.method,
         url: event.request.url,
         resourceType: event.type,
@@ -133,7 +134,7 @@ export function createRequestAssembler({ sessionId, tabId, bodyLimit }: RequestA
       const request = pending.get(requestId);
 
       if (!request) {
-        throw new Error(`Unknown requestId: ${requestId}`);
+        return;
       }
 
       const truncated = truncateBody(bodyText, bodyLimit);
@@ -145,7 +146,7 @@ export function createRequestAssembler({ sessionId, tabId, bodyLimit }: RequestA
       const request = pending.get(event.requestId);
 
       if (!request) {
-        throw new Error(`Unknown requestId: ${event.requestId}`);
+        return;
       }
 
       request.statusCode = event.response.status;
@@ -158,7 +159,7 @@ export function createRequestAssembler({ sessionId, tabId, bodyLimit }: RequestA
       const request = pending.get(requestId);
 
       if (!request) {
-        throw new Error(`Unknown requestId: ${requestId}`);
+        return;
       }
 
       const truncated = truncateBody(bodyText, bodyLimit);
