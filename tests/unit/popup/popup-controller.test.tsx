@@ -89,6 +89,26 @@ describe('PopupApp', () => {
     });
   });
 
+  it('renders the session error message in the status line', async () => {
+    sendMessage.mockResolvedValue({
+      sessionId: 'session-1',
+      tabId: 42,
+      startedAt: 100,
+      stoppedAt: 200,
+      state: 'error',
+      errorMessage: 'Capture interrupted. Start capture again to continue.',
+      requests: [],
+    });
+
+    render(<PopupApp />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/state: error - capture interrupted\. start capture again to continue\./i),
+      ).toBeInTheDocument();
+    });
+  });
+
   it('starts capture on the active tab', async () => {
     render(<PopupApp />);
 

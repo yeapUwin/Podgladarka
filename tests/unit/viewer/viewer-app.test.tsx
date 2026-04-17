@@ -111,4 +111,22 @@ describe('ViewerApp', () => {
 
     expect(screen.queryByText(/no calls match this view/i)).not.toBeInTheDocument();
   });
+
+  it('shows a capture interrupted state for hydrated error sessions without requests', async () => {
+    get.mockResolvedValueOnce({
+      [LATEST_SESSION_KEY]: {
+        ...createSessionSnapshot([]),
+        state: 'error',
+        errorMessage: 'Capture interrupted. Start capture again to continue.',
+      },
+    });
+
+    render(<ViewerApp />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /capture interrupted/i })).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/start a new capture from the popup/i)).toBeInTheDocument();
+  });
 });

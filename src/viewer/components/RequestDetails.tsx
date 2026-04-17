@@ -37,11 +37,18 @@ export function RequestDetails({ record }: RequestDetailsProps) {
           <p className="request-details-method">{record.method}</p>
           <h2>{`${record.method} ${pathname}`}</h2>
           <p className="request-details-summary">{record.summaryText}</p>
+          <div className="request-details-badges" aria-label="Request flags">
+            {record.requestBodyTruncated || record.responseBodyTruncated ? (
+              <span className="request-badge request-badge-warning">Truncated</span>
+            ) : null}
+            {record.isBinary ? <span className="request-badge request-badge-muted">Binary</span> : null}
+            {record.hasError ? <span className="request-badge request-badge-error">Error</span> : null}
+          </div>
         </div>
         <dl className="request-details-stats">
           <div>
             <dt>Status</dt>
-            <dd>{record.hasError ? 'Error' : `${record.statusCode} ${record.statusText}`}</dd>
+            <dd>{record.hasError ? record.errorText || 'Error' : `${record.statusCode} ${record.statusText}`}</dd>
           </div>
           <div>
             <dt>Duration</dt>

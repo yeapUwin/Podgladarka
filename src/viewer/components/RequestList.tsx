@@ -32,7 +32,8 @@ export function RequestList({
   if (!visibleRecords.length) {
     return (
       <section className="request-list request-list-empty" aria-label="Captured requests">
-        <p>No calls match this view.</p>
+        <h2>No calls match this view</h2>
+        <p>Clear the search or switch to all calls to widen the list.</p>
       </section>
     );
   }
@@ -59,6 +60,11 @@ export function RequestList({
             <div className="request-row-meta">
               <span>{record.durationMs} ms</span>
               {isImportantCall(record) ? <span className="request-badge">Important</span> : null}
+              {record.requestBodyTruncated || record.responseBodyTruncated ? (
+                <span className="request-badge request-badge-warning">Truncated</span>
+              ) : null}
+              {record.isBinary ? <span className="request-badge request-badge-muted">Binary</span> : null}
+              {record.hasError ? <span className="request-badge request-badge-error">Error</span> : null}
             </div>
           </button>
         );

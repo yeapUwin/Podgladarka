@@ -36,6 +36,8 @@ export function ViewerApp() {
   }, [session, visibleRequests]);
 
   const selectedRecord = visibleRequests.find((record) => record.id === selectedId) ?? null;
+  const hasInterruptedSession = session?.state === 'error' && session.requests.length === 0;
+  const hasSessionError = session?.state === 'error' && session.errorMessage;
 
   return (
     <main className="viewer-shell">
@@ -72,6 +74,12 @@ export function ViewerApp() {
           <h1>No captured session yet</h1>
           <p>Start capture from the extension popup, then come back here.</p>
         </section>
+      ) : hasInterruptedSession ? (
+        <section className="viewer-empty-state viewer-empty-state-error">
+          <h1>Capture interrupted</h1>
+          <p>{session.errorMessage}</p>
+          <p>Start a new capture from the popup to continue recording API traffic.</p>
+        </section>
       ) : session.requests.length === 0 ? (
         <section className="viewer-empty-state">
           <h1>No API calls captured yet</h1>
@@ -79,6 +87,11 @@ export function ViewerApp() {
         </section>
       ) : (
         <section className="viewer-workspace" aria-label="Captured requests workspace">
+          {hasSessionError ? (
+            <div className="viewer-session-banner" role="status" aria-live="polite">
+              {session.errorMessage}
+            </div>
+          ) : null}
           <aside className="viewer-list-pane">
             <RequestList
               records={session.requests}

@@ -61,4 +61,24 @@ describe('RequestDetails', () => {
     expect(screen.getByText(/no request headers captured/i)).toBeInTheDocument();
     expect(screen.getByText(/no response headers captured/i)).toBeInTheDocument();
   });
+
+  it('shows request flags and error text when a request failed', () => {
+    render(
+      <RequestDetails
+        record={{
+          ...record,
+          hasError: true,
+          errorText: 'net::ERR_FAILED',
+          requestBodyTruncated: true,
+          responseBodyTruncated: true,
+          isBinary: true,
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/truncated/i)).toBeInTheDocument();
+    expect(screen.getByText(/binary/i)).toBeInTheDocument();
+    expect(screen.getByText(/error/i)).toBeInTheDocument();
+    expect(screen.getByText(/net::err_failed/i)).toBeInTheDocument();
+  });
 });

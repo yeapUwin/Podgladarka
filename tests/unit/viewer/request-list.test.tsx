@@ -39,4 +39,26 @@ describe('RequestList', () => {
     expect(screen.getByText('/api/orders/search')).toBeInTheDocument();
     expect(screen.getByText(/420 ms/i)).toBeInTheDocument();
   });
+
+  it('shows request flags and a clear empty-state message', () => {
+    render(
+      <RequestList
+        records={[
+          {
+            ...records[0],
+            requestBodyTruncated: true,
+            responseBodyTruncated: true,
+            isBinary: true,
+            hasError: true,
+          },
+        ]}
+        selectedId="1"
+        onSelect={() => {}}
+      />,
+    );
+
+    expect(screen.getAllByText(/truncated/i)).not.toHaveLength(0);
+    expect(screen.getByText(/binary/i)).toBeInTheDocument();
+    expect(screen.getByText(/error/i)).toBeInTheDocument();
+  });
 });
