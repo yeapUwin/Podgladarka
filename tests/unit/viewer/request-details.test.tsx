@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { CaptureRecord } from '../../../src/shared/capture';
 import { RequestDetails } from '../../../src/viewer/components/RequestDetails';
 
@@ -30,6 +30,10 @@ const record: CaptureRecord = {
   summaryText: 'Returns pending orders',
 };
 
+afterEach(() => {
+  cleanup();
+});
+
 describe('RequestDetails', () => {
   it('renders the selected request details', () => {
     render(<RequestDetails record={record} />);
@@ -39,5 +43,22 @@ describe('RequestDetails', () => {
     expect(screen.getByRole('button', { name: /response/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /request payload/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /headers/i })).toBeInTheDocument();
+  });
+
+  it('shows readable empty states for missing headers', () => {
+    render(
+      <RequestDetails
+        record={{
+          ...record,
+          requestHeaders: {},
+          responseHeaders: {},
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /headers/i }));
+
+    expect(screen.getByText(/no request headers captured/i)).toBeInTheDocument();
+    expect(screen.getByText(/no response headers captured/i)).toBeInTheDocument();
   });
 });

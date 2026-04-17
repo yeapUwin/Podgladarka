@@ -7,7 +7,7 @@ import { isImportantCall, matchesQuery } from '../../src/shared/search';
 export function ViewerApp() {
   const session = useSessionSnapshot();
   const [query, setQuery] = useState('');
-  const [importantOnly, setImportantOnly] = useState(false);
+  const [importantOnly, setImportantOnly] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const visibleRequests = useMemo(() => {
@@ -71,6 +71,11 @@ export function ViewerApp() {
         <section className="viewer-empty-state">
           <h1>No captured session yet</h1>
           <p>Start capture from the extension popup, then come back here.</p>
+        </section>
+      ) : session.requests.length === 0 ? (
+        <section className="viewer-empty-state">
+          <h1>No API calls captured yet</h1>
+          <p>Start capture and interact with the page to record requests in this session.</p>
         </section>
       ) : (
         <section className="viewer-workspace" aria-label="Captured requests workspace">

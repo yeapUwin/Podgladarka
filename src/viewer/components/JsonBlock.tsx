@@ -23,6 +23,10 @@ function formatValue(value: unknown) {
   }
 
   if (typeof value === 'object') {
+    if (!Array.isArray(value) && Object.keys(value).length === 0) {
+      return '';
+    }
+
     return JSON.stringify(value, null, 2);
   }
 
