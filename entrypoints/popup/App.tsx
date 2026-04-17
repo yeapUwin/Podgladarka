@@ -1,12 +1,29 @@
+import { usePopupController } from '../../src/popup/usePopupController';
+
 export function PopupApp() {
+  const { session, startCapture, stopCapture, openViewer } = usePopupController();
+
   return (
     <main className="popup-shell">
       <h1>API Traffic Viewer</h1>
-      <p>Capture API calls from the active tab.</p>
+      <p className="popup-copy">
+        Capture API calls from the active Chrome tab. Recording starts only after you click Start.
+      </p>
+      <p className="popup-status">State: {session?.state ?? 'idle'}</p>
       <div className="popup-actions">
-        <button type="button">Start capture</button>
-        <button type="button">Open viewer</button>
+        <button type="button" onClick={() => void startCapture()}>
+          Start capture
+        </button>
+        <button type="button" onClick={() => void stopCapture()}>
+          Stop capture
+        </button>
+        <button type="button" onClick={() => void openViewer()}>
+          Open viewer
+        </button>
       </div>
+      <p className="popup-note">
+        Chrome will show a debugger permission warning because the extension reads request and response data only for the tab you choose.
+      </p>
     </main>
   );
 }
