@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["chrome", "vite/client", "vitest/globals"]
   },
-  "include": ["entrypoints", "src", "tests", "wxt.config.ts", "vitest.config.ts"]
+  "include": ["entrypoints", "src", "tests", "scripts", "wxt.config.ts", "vitest.config.ts"]
 }

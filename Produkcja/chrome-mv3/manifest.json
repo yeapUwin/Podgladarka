@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"Podglądarka API","description":"Czytelny podgląd ruchu API dla analityków","version":"0.1.0","permissions":["activeTab","debugger","storage"],"action":{"default_title":"Podglądarka API","default_popup":"popup.html"},"background":{"service_worker":"background.js"}}

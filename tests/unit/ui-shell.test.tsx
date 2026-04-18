@@ -41,7 +41,7 @@ describe('extension shells', () => {
       'utf8',
     );
 
-    expect(styles).toMatch(/\.viewer-header\s*\{[^}]*position:\s*relative;[^}]*z-index:\s*5;/s);
+    expect(styles).toMatch(/\.viewer-header\s*\{[^}]*position:\s*sticky;[^}]*z-index:\s*5;/s);
     expect(styles).toMatch(/\.viewer-settings-panel\s*\{[^}]*z-index:\s*20;/s);
   });
 
@@ -66,5 +66,39 @@ describe('extension shells', () => {
 
     expect(styles).toMatch(/\.viewer-shell\s*\{[^}]*align-items:\s*flex-start;/s);
     expect(styles).toMatch(/\.viewer-frame\s*\{[^}]*align-content:\s*start;/s);
+  });
+
+  it('keeps all-calls rows compact for long technical urls', () => {
+    const styles = readFileSync(
+      join(process.cwd(), 'src/ui/styles.css'),
+      'utf8',
+    );
+
+    expect(styles).toMatch(/\.request-list\s*\{[^}]*align-content:\s*start;/s);
+    expect(styles).toMatch(/\.request-row-path\s*\{[^}]*-webkit-line-clamp:\s*2;[^}]*overflow:\s*hidden;/s);
+    expect(styles).toMatch(/\.request-row-summary\s*\{[^}]*-webkit-line-clamp:\s*2;[^}]*overflow:\s*hidden;/s);
+    expect(styles).toMatch(/\.request-details-url\s*\{[^}]*overflow-wrap:\s*anywhere;[^}]*word-break:\s*break-word;/s);
+  });
+
+  it('keeps request details visible while the left list scrolls on desktop', () => {
+    const styles = readFileSync(
+      join(process.cwd(), 'src/ui/styles.css'),
+      'utf8',
+    );
+
+    expect(styles).toMatch(/\.viewer-frame\s*\{[^}]*min-height:\s*calc\(100vh - 36px\);[^}]*grid-template-rows:\s*auto\s+minmax\(0,\s*1fr\);/s);
+    expect(styles).toMatch(/\.viewer-workspace\s*\{[^}]*min-height:\s*0;/s);
+    expect(styles).toMatch(/\.viewer-list-pane\s*\{[^}]*overflow:\s*auto;/s);
+    expect(styles).toMatch(/\.viewer-details-pane\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*max-height:\s*100%;[^}]*overflow:\s*auto;/s);
+  });
+
+  it('keeps the full viewer toolbar sticky on desktop while preserving mobile fallback', () => {
+    const styles = readFileSync(
+      join(process.cwd(), 'src/ui/styles.css'),
+      'utf8',
+    );
+
+    expect(styles).toMatch(/\.viewer-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*18px;[^}]*z-index:\s*5;/s);
+    expect(styles).toMatch(/@media\s*\(max-width:\s*1024px\)\s*\{[\s\S]*?\.viewer-header\s*\{[^}]*position:\s*static;[^}]*top:\s*auto;/s);
   });
 });

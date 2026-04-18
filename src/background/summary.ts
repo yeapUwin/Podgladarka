@@ -3,15 +3,13 @@ import type { CaptureRecord } from '../shared/capture';
 export function buildSummary(
   record: Pick<CaptureRecord, 'method' | 'url' | 'statusCode' | 'hasError' | 'responseBodyText'>,
 ) {
-  const pathname = new URL(record.url).pathname;
-
   if (record.hasError) {
-    return `Żądanie nie powiodło się dla ${record.method} ${pathname}`;
+    return `Żądanie ${record.method} zakończyło się błędem`;
   }
 
   if (record.responseBodyText.includes('pending')) {
-    return `Zwraca oczekujące wyniki dla ${pathname}`;
+    return 'Zwraca oczekujące wyniki';
   }
 
-  return `${record.method} ${pathname} zwróciło ${record.statusCode}`;
+  return `${record.method} zwróciło ${record.statusCode}`;
 }

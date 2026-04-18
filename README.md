@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-4. Załaduj rozszerzenie unpacked z katalogu `.output/chrome-mv3` w Chrome.
+4. Załaduj rozszerzenie unpacked z katalogu `Produkcja/chrome-mv3` w Chrome.
 
 ## Build Produkcyjny
 
@@ -28,6 +28,7 @@ npm run build
 ```
 
 Załaduj wygenerowane rozszerzenie unpacked z katalogu `.output/chrome-mv3` w Chrome.
+Po buildzie ta sama wersja jest też automatycznie kopiowana do `Produkcja/chrome-mv3`.
 
 ## Uprawnienie Debuggera Chrome
 
@@ -56,3 +57,5 @@ Uruchom build produkcyjny:
 ```bash
 npm run build
 ```
+
+Aktualna wersja do przekazania dalej zawsze powinna być brana z katalogu `Produkcja/chrome-mv3`.
